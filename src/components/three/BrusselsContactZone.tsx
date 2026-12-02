@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { CafeUmbrellaSet } from './ParisZone';
 
 /**
  * Shiny Chrome Atomium Monument (9 metallic spheres + connecting tubes + 3 structural legs + base pavilion)
@@ -317,24 +318,11 @@ export const BrusselsContactZone: React.FC<{ smoothProgress: number }> = ({ smoo
         </group>
       ))}
 
-      {/* Pink Cafe Umbrellas */}
-      {[
-        [-8.2, -265.2],
-        [-6.6, -265.2],
-        [6.6, -265.2],
-        [8.2, -265.2]
-      ].map(([ux, uz], i) => (
-        <group key={i} position={[ux, 0, uz]}>
-          <mesh position={[0, 0.75, 0]}>
-            <cylinderGeometry args={[0.03, 0.03, 1.5, 6]} />
-            <meshStandardMaterial color="#d2c3cd" />
-          </mesh>
-          <mesh position={[0, 1.45, 0]}>
-            <coneGeometry args={[0.8, 0.36, 8]} />
-            <meshStandardMaterial color="#e6a1bc" />
-          </mesh>
-        </group>
-      ))}
+      {/* Striped Pink Cafe Umbrellas */}
+      <CafeUmbrellaSet position={[-8.2, 0, -265.2]} />
+      <CafeUmbrellaSet position={[-6.4, 0, -265.6]} />
+      <CafeUmbrellaSet position={[6.4, 0, -265.6]} />
+      <CafeUmbrellaSet position={[8.2, 0, -265.2]} />
 
       {/* Parked Car on the right foreground */}
       <LowPolyParkedCar position={[7.4, 0.04, -257.5]} color="#8ba8be" />

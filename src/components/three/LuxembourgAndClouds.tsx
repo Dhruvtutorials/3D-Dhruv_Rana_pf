@@ -4,6 +4,38 @@ import * as THREE from 'three';
 import { scooterCurve } from './RoadSpline';
 import { HaussmannBuilding } from './ParisZone';
 
+function createSoftCloudTexture(tint = '#ffffff', shadow = '#ebb9bb') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  const blobs = [
+    [128, 128, 78, 0.72],
+    [82, 138, 58, 0.65],
+    [174, 138, 56, 0.65],
+    [110, 96, 52, 0.7],
+    [152, 102, 48, 0.68],
+    [128, 152, 62, 0.5]
+  ];
+
+  blobs.forEach(([cx, cy, r, alpha]) => {
+    const grad = ctx.createRadialGradient(cx, cy - r * 0.18, r * 0.1, cx, cy, r);
+    grad.addColorStop(0, tint);
+    grad.addColorStop(0.58, shadow);
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 const PineTree: React.FC<{ position: [number, number, number]; scale?: number }> = ({
   position,
   scale = 1
@@ -16,7 +48,11 @@ const PineTree: React.FC<{ position: [number, number, number]; scale?: number }>
     {[1.8, 2.7, 3.5].map((cy, idx) => (
       <mesh key={idx} castShadow position={[0, cy, 0]}>
         <coneGeometry args={[1.25 - idx * 0.26, 1.45, 7]} />
-        <meshStandardMaterial color={idx % 2 === 0 ? '#8fa169' : '#9eb076'} roughness={0.88} flatShading />
+        <meshStandardMaterial
+          color={idx % 2 === 0 ? '#8fa169' : '#9eb076'}
+          roughness={0.88}
+          flatShading
+        />
       </mesh>
     ))}
   </group>
@@ -50,99 +86,68 @@ const WindTurbine: React.FC<{ position: [number, number, number] }> = ({ positio
 };
 
 /**
- * Luxembourg Golden Victory Monument (Gelle Fra inspired) holding golden laurel wreath aloft.
+ * Luxembourg Golden Victory Monument (Gëlle Fra inspired) with draped robe,
+ * outstretched raised arms, and gleaming golden laurel wreath against sunset clouds.
  */
 const GoldenVictoryMonument: React.FC<{ position: [number, number, number] }> = ({ position }) => (
   <group position={position}>
-    {/* Stepped plinth */}
     <mesh castShadow receiveShadow position={[0, 0.7, 0]}>
       <boxGeometry args={[4.4, 1.4, 4.4]} />
       <meshStandardMaterial color="#cfa08c" roughness={0.85} />
     </mesh>
-    {/* Tall tapered stone obelisk */}
     <mesh castShadow receiveShadow position={[0, 8.2, 0]}>
       <cylinderGeometry args={[0.72, 1.65, 13.8, 4]} />
       <meshStandardMaterial color="#d9a690" roughness={0.8} />
     </mesh>
-    {/* Golden Victory Statue */}
     <group position={[0, 15.2, 0]}>
-      {/* Robed figure */}
-      <mesh castShadow position={[0, 1.5, 0]}>
-        <cylinderGeometry args={[0.38, 0.65, 3.0, 10]} />
-        <meshStandardMaterial color="#e5b94c" metalness={0.78} roughness={0.25} />
+      {/* Draped gown & torso */}
+      <mesh castShadow position={[0, 1.15, 0]}>
+        <cylinderGeometry args={[0.32, 0.68, 2.3, 12]} />
+        <meshStandardMaterial color="#e7bc52" metalness={0.82} roughness={0.22} />
       </mesh>
-      {/* Head */}
-      <mesh castShadow position={[0, 3.25, 0]}>
-        <sphereGeometry args={[0.34, 12, 12]} />
-        <meshStandardMaterial color="#eab94c" metalness={0.8} roughness={0.24} />
+      <mesh castShadow position={[0, 2.55, 0]} scale={[1.15, 1.0, 0.8]}>
+        <capsuleGeometry args={[0.25, 0.45, 6, 10]} />
+        <meshStandardMaterial color="#ecc156" metalness={0.84} roughness={0.2} />
       </mesh>
-      {/* Raised arms */}
-      <mesh position={[-0.45, 3.8, 0]} rotation={[0, 0, -0.35]}>
-        <cylinderGeometry args={[0.09, 0.11, 1.45, 8]} />
-        <meshStandardMaterial color="#e8b849" metalness={0.8} roughness={0.25} />
+      <mesh castShadow position={[0, 3.28, 0]}>
+        <sphereGeometry args={[0.3, 14, 14]} />
+        <meshStandardMaterial color="#efc65b" metalness={0.84} roughness={0.22} />
       </mesh>
-      <mesh position={[0.45, 3.8, 0]} rotation={[0, 0, 0.35]}>
-        <cylinderGeometry args={[0.09, 0.11, 1.45, 8]} />
-        <meshStandardMaterial color="#e8b849" metalness={0.8} roughness={0.25} />
+      {/* Outstretched arms holding laurel wreath */}
+      <mesh position={[-0.48, 3.85, 0]} rotation={[0, 0, -0.34]}>
+        <capsuleGeometry args={[0.085, 1.18, 6, 10]} />
+        <meshStandardMaterial color="#ecc055" metalness={0.84} roughness={0.22} />
       </mesh>
-      {/* Golden Laurel Wreath */}
-      <mesh position={[0, 4.55, 0]}>
-        <torusGeometry args={[0.58, 0.12, 8, 22]} />
+      <mesh position={[0.48, 3.85, 0]} rotation={[0, 0, 0.34]}>
+        <capsuleGeometry args={[0.085, 1.18, 6, 10]} />
+        <meshStandardMaterial color="#ecc055" metalness={0.84} roughness={0.22} />
+      </mesh>
+      <mesh position={[0, 4.6, 0]}>
+        <torusGeometry args={[0.6, 0.13, 8, 24]} />
         <meshStandardMaterial
-          color="#ffd769"
-          emissive="#875c12"
-          emissiveIntensity={0.25}
-          metalness={0.88}
-          roughness={0.18}
+          color="#ffe073"
+          emissive="#8a5e10"
+          emissiveIntensity={0.28}
+          metalness={0.9}
+          roughness={0.16}
         />
       </mesh>
     </group>
   </group>
 );
 
-const CloudCluster: React.FC<{
-  position: [number, number, number];
-  scale?: number;
-  color?: string;
-  opacity?: number;
-}> = ({ position, scale = 1, color = '#f6c8c6', opacity = 0.92 }) => {
-  const puffs = useMemo(
-    () => [
-      [0, 0, 0, 2.4],
-      [-2.1, -0.3, 0.4, 1.9],
-      [2.2, -0.2, -0.3, 2.0],
-      [-0.9, 0.9, -0.4, 1.7],
-      [1.0, 0.85, 0.5, 1.65],
-      [0, -0.5, 1.4, 1.75]
-    ],
-    []
-  );
-
-  return (
-    <group position={position} scale={scale}>
-      {puffs.map(([x, y, z, r], i) => (
-        <mesh key={i} position={[x, y, z]}>
-          <sphereGeometry args={[r, 14, 12]} />
-          <meshStandardMaterial
-            color={color}
-            roughness={0.95}
-            transparent
-            opacity={opacity}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-};
-
 export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
   smoothProgress
 }) => {
   const streaksRef = useRef<THREE.Group>(null);
+  const rideStreaksRef = useRef<THREE.Group>(null);
 
-  // Build procedural winding pink road mesh + crisp white edge rails along scooterCurve
+  const peachCloudTex = useMemo(() => createSoftCloudTexture('#fff0eb', '#ebb4b2'), []);
+  const whiteCloudTex = useMemo(() => createSoftCloudTexture('#ffffff', '#d8dbe2'), []);
+
+  // Winding pink road + white edge rails
   const { roadGeo, leftEdgeGeo, rightEdgeGeo } = useMemo(() => {
-    const samples = 84;
+    const samples = 88;
     const roadHalfWidth = 2.85;
     const roadPositions: number[] = [];
     const roadIndices: number[] = [];
@@ -196,43 +201,58 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
     return { roadGeo: rGeo, leftEdgeGeo: lGeo, rightEdgeGeo: rtGeo };
   }, []);
 
-  // Cloud positions for Project Gallery & Skydiving
+  // Lush billowing pink/peach cloud bank sprites matching step_19_media_0.png
   const peachClouds = useMemo<[number, number, number, number][]>(
     () => [
-      [-14, 24.5, -174, 2.4],
-      [-5, 25.2, -177, 2.8],
-      [6, 24.8, -175, 2.6],
-      [15, 25.4, -179, 2.5],
-      [-10, 26.2, -186, 3.0],
-      [2, 25.6, -188, 3.2],
-      [12, 26.5, -187, 2.9],
-      [-16, 27.5, -196, 2.7],
-      [15, 27.0, -197, 2.7]
+      [-16, 25.5, -172, 16],
+      [-6, 25.0, -174, 18],
+      [5, 25.4, -173, 17],
+      [16, 25.8, -175, 16],
+      [-12, 26.8, -182, 20],
+      [0, 26.2, -183, 21],
+      [12, 26.6, -184, 19],
+      [-18, 28.0, -193, 22],
+      [0, 27.6, -195, 23],
+      [17, 28.0, -194, 21],
+      // Foreground mist tufts right under the project cards
+      [-8, 27.2, -169, 11],
+      [1, 27.0, -170, 12],
+      [9, 27.3, -169, 11]
     ],
     []
   );
 
+  // Dense billowing skydive clouds matching step_23_shot_2.png
   const skydiveClouds = useMemo<[number, number, number, number][]>(
     () => [
-      [-8, 22, -206, 2.5],
-      [9, 19, -208, 2.7],
-      [-10, 13, -216, 2.8],
-      [8, 11, -219, 2.6],
-      [-7, 6, -225, 2.4],
-      [7, 5, -226, 2.5]
+      [-9, 24, -204, 17],
+      [8, 22, -206, 18],
+      [-11, 17, -214, 19],
+      [9, 14, -217, 17],
+      [-8, 9, -224, 16],
+      [8, 8, -226, 16],
+      [-4, 19, -211, 14],
+      [5, 11, -220, 14]
     ],
     []
   );
 
   useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
     if (streaksRef.current) {
       streaksRef.current.children.forEach((child, idx) => {
-        child.position.y = ((clock.getElapsedTime() * 18 + idx * 3.1) % 24) - 10;
+        child.position.y = ((t * 22 + idx * 3.1) % 24) - 10;
+      });
+    }
+    if (rideStreaksRef.current) {
+      rideStreaksRef.current.children.forEach((child, idx) => {
+        child.position.z = -52 - ((t * 28 + idx * 9) % 85);
       });
     }
   });
 
   const isSkydiving = smoothProgress > 0.76 && smoothProgress < 0.89;
+  const isRiding = smoothProgress > 0.28 && smoothProgress < 0.58;
 
   return (
     <group>
@@ -246,6 +266,25 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
       <mesh geometry={rightEdgeGeo}>
         <meshBasicMaterial color="#ffe4df" />
       </mesh>
+
+      {/* Speed streaks during scooter ride */}
+      {isRiding && (
+        <group ref={rideStreaksRef}>
+          {[
+            [-3.8, 1.5],
+            [3.8, 1.8],
+            [-4.6, 3.2],
+            [4.5, 3.0],
+            [-2.6, 4.1],
+            [2.6, 4.2]
+          ].map(([sx, sy], i) => (
+            <mesh key={i} position={[sx, sy, -60]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.015, 0.015, 3.2, 6]} />
+              <meshBasicMaterial color="#ffe9e2" transparent opacity={0.35} />
+            </mesh>
+          ))}
+        </group>
+      )}
 
       {/* Luxembourg Golden Avenue Ground (z = -102 to -165) */}
       <mesh receiveShadow position={[0, -0.05, -133]}>
@@ -261,7 +300,6 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
       <HaussmannBuilding position={[11, 0, -122]} rotation={[0, -Math.PI / 2, 0]} width={7} height={9.0} color="#e49b81" />
       <HaussmannBuilding position={[11, 0, -134]} rotation={[0, -Math.PI / 2, 0]} width={7} height={9.8} color="#d98973" />
 
-      {/* Pine Trees, Wind Turbine & Distant Twin Cathedral Spires */}
       <PineTree position={[-5.2, 0, -124]} scale={1.15} />
       <PineTree position={[-4.5, 0, -138]} scale={1.25} />
       <PineTree position={[5.6, 0, -142]} scale={1.1} />
@@ -279,17 +317,31 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
         </mesh>
       </group>
 
-      {/* Golden Victory Monument (Ascent landmark) */}
+      {/* Golden Victory Monument */}
       <GoldenVictoryMonument position={[0, 0, -154]} />
 
-      {/* Billowing Pink & Peach Clouds for Project Gallery */}
+      {/* Billowing Painterly Pink & Peach Clouds */}
       {peachClouds.map(([x, y, z, s], i) => (
-        <CloudCluster key={i} position={[x, y, z]} scale={s} color="#f6c7c2" opacity={0.93} />
+        <sprite key={i} position={[x, y, z]} scale={[s * 1.45, s, 1]}>
+          <spriteMaterial
+            map={peachCloudTex}
+            transparent
+            opacity={0.9}
+            depthWrite={false}
+          />
+        </sprite>
       ))}
 
-      {/* White / Soft Peach Clouds for Skydiving Transition */}
+      {/* Skydive White/Gray Clouds */}
       {skydiveClouds.map(([x, y, z, s], i) => (
-        <CloudCluster key={i} position={[x, y, z]} scale={s} color="#ffffff" opacity={0.9} />
+        <sprite key={i} position={[x, y, z]} scale={[s * 1.35, s, 1]}>
+          <spriteMaterial
+            map={whiteCloudTex}
+            transparent
+            opacity={0.9}
+            depthWrite={false}
+          />
+        </sprite>
       ))}
 
       {/* Radiating Skydiving Wind Streaks */}
@@ -301,11 +353,13 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
             [-5.2, -3, -2],
             [5.0, -1, -2],
             [-2.4, 4, -3],
-            [2.8, -4, 3]
+            [2.8, -4, 3],
+            [-4.1, 3, 1],
+            [4.1, -3, 1]
           ].map(([sx, sy, sz], i) => (
             <mesh key={i} position={[sx, sy, sz]}>
-              <cylinderGeometry args={[0.025, 0.025, 4.8, 6]} />
-              <meshBasicMaterial color="#ffffff" transparent opacity={0.55} />
+              <cylinderGeometry args={[0.024, 0.024, 5.2, 6]} />
+              <meshBasicMaterial color="#ffffff" transparent opacity={0.6} />
             </mesh>
           ))}
         </group>

@@ -83,43 +83,77 @@ export const AtomiumIcon: React.FC<{ size?: number; strokeColor?: string }> = ({
 );
 
 export const LoaderScooterSvg: React.FC = () => (
-  <svg width="215" height="168" viewBox="0 0 220 175" fill="none">
-    {/* Wheels */}
-    <circle cx="58" cy="144" r="22" fill="#2c2d31" stroke="#b5b5b5" strokeWidth="4" />
-    <circle cx="58" cy="144" r="10" fill="#63666f" />
-    <circle cx="164" cy="144" r="22" fill="#2c2d31" stroke="#b5b5b5" strokeWidth="4" />
-    <circle cx="164" cy="144" r="10" fill="#63666f" />
+  <svg width="230" height="176" viewBox="0 0 230 180" fill="none">
+    <defs>
+      <linearGradient id="tanBody" x1="40" y1="70" x2="180" y2="145" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#d9a07e" />
+        <stop offset="100%" stopColor="#b07658" />
+      </linearGradient>
+      <linearGradient id="yellowCowl" x1="40" y1="100" x2="185" y2="135" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#efe6a3" />
+        <stop offset="100%" stopColor="#cbbd70" />
+      </linearGradient>
+      <linearGradient id="sweaterGrad" x1="70" y1="45" x2="120" y2="105" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#6b7385" />
+        <stop offset="100%" stopColor="#414754" />
+      </linearGradient>
+      <linearGradient id="helmetGrad" x1="84" y1="24" x2="106" y2="48" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#f5ae5b" />
+        <stop offset="100%" stopColor="#d1772c" />
+      </linearGradient>
+      <radialGradient id="groundShadow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0%" stopColor="#999999" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#e4e4e4" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* Ground shadow */}
+    <ellipse cx="112" cy="166" rx="82" ry="8" fill="url(#groundShadow)" />
+
+    {/* Wheels with outer rim highlight */}
+    <circle cx="58" cy="144" r="22" fill="#28292d" stroke="#c8c8c8" strokeWidth="3.5" />
+    <circle cx="58" cy="144" r="11" fill="#707580" />
+    <circle cx="58" cy="144" r="4" fill="#3a3d45" />
+
+    <circle cx="166" cy="144" r="22" fill="#28292d" stroke="#c8c8c8" strokeWidth="3.5" />
+    <circle cx="166" cy="144" r="11" fill="#707580" />
+    <circle cx="166" cy="144" r="4" fill="#3a3d45" />
+
     {/* Muffler */}
-    <rect x="34" y="136" width="38" height="11" rx="5" fill="#46454d" transform="rotate(-12 34 136)" />
+    <rect x="33" y="136" width="40" height="11" rx="5.5" fill="#414048" transform="rotate(-12 33 136)" />
+
     {/* Scooter body */}
     <path
-      d="M42 126C42 108 62 104 82 110L116 122L134 72C136 66 144 66 148 72L156 118C168 118 178 126 180 138L142 142L52 142C44 140 42 134 42 126Z"
-      fill="#c99374"
+      d="M42 126C42 108 62 104 82 110L116 122L135 72C137 66 145 66 149 72L157 118C169 118 179 126 181 138L142 142L52 142C44 140 42 134 42 126Z"
+      fill="url(#tanBody)"
     />
-    {/* Pastel yellow rear & front fender */}
-    <path d="M40 120C44 103 78 103 90 122H42Z" fill="#e6db8f" />
-    <path d="M148 122C160 112 182 116 185 130H148Z" fill="#e6db8f" />
+    {/* Pastel yellow fenders */}
+    <path d="M39 120C44 102 79 102 91 122H42Z" fill="url(#yellowCowl)" />
+    <path d="M149 122C161 112 183 116 186 130H149Z" fill="url(#yellowCowl)" />
     {/* Seat */}
-    <path d="M62 101C62 96 96 95 104 102L96 109H64Z" fill="#323139" />
+    <path d="M62 101C62 95 96 94 105 102L96 109H64Z" fill="#2b2a31" />
     {/* Headlight + mirror */}
-    <ellipse cx="151" cy="75" rx="6" ry="7" fill="#fff6d1" stroke="#856552" strokeWidth="2" />
-    <line x1="138" y1="68" x2="136" y2="50" stroke="#42444a" strokeWidth="2.5" />
-    <ellipse cx="135" cy="48" rx="4" ry="6" fill="#cfd6de" stroke="#42444a" strokeWidth="1.5" />
-    {/* Rider leg + shoe */}
-    <path d="M84 100L112 106L119 135L106 138L97 114L78 111Z" fill="#3b5a8a" />
-    <path d="M106 138L128 138C132 138 134 142 130 144H105Z" fill="#2c2427" />
-    {/* Backpack */}
-    <rect x="61" y="54" width="24" height="33" rx="9" fill="#9c725a" transform="rotate(14 61 54)" />
-    <rect x="65" y="64" width="12" height="14" rx="4" fill="#825b46" transform="rotate(14 65 64)" />
+    <ellipse cx="152" cy="75" rx="6" ry="7.2" fill="#fff7d4" stroke="#856552" strokeWidth="2" />
+    <line x1="139" y1="68" x2="137" y2="50" stroke="#42444a" strokeWidth="2.5" />
+    <ellipse cx="136" cy="48" rx="4.2" ry="6.2" fill="#d7dfe8" stroke="#42444a" strokeWidth="1.5" />
+
+    {/* Rider leg & shoe */}
+    <path d="M84 100L112 106L119 135L106 138L97 114L78 111Z" fill="#32507d" />
+    <path d="M106 138L129 138C133 138 135 142 130 144H105Z" fill="#241e20" />
+
+    {/* Shaded Backpack */}
+    <rect x="61" y="53" width="24" height="34" rx="10" fill="#9c725a" transform="rotate(14 61 53)" />
+    <rect x="65" y="64" width="12" height="14" rx="4" fill="#7d5642" transform="rotate(14 65 64)" />
+
     {/* Torso sweater */}
-    <path d="M77 56C85 48 102 52 105 68L98 102L74 96C72 80 73 66 77 56Z" fill="#5e6575" />
-    {/* Arm reaching handlebar */}
-    <path d="M90 61L116 74L133 74L131 82L111 84L86 71Z" fill="#6b7282" />
-    <circle cx="135" cy="77" r="4.5" fill="#dca98d" />
+    <path d="M77 56C85 48 102 52 105 68L98 102L74 96C72 80 73 66 77 56Z" fill="url(#sweaterGrad)" />
+    <path d="M90 61L117 74L134 74L132 82L111 84L86 71Z" fill="#687082" />
+    <circle cx="136" cy="77" r="4.5" fill="#dca98d" />
+
     {/* Head & Orange Helmet */}
     <circle cx="96" cy="40" r="10.5" fill="#dca98d" />
-    <path d="M84 40C84 28 97 24 105 32C102 36 96 36 92 42L87 46C84 44 84 42 84 40Z" fill="#e59348" />
-    <path d="M94 28L96 42" stroke="#2f2a2a" strokeWidth="2.5" opacity="0.7" />
+    <path d="M84 40C84 27 98 24 106 32C102 36 96 36 92 42L87 46C84 44 84 42 84 40Z" fill="url(#helmetGrad)" />
+    <path d="M94 27L96 42" stroke="#2a2425" strokeWidth="2.5" opacity="0.75" />
   </svg>
 );
 
