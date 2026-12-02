@@ -1,29 +1,65 @@
 import React, { useMemo } from 'react';
-import { Environment, Lightformer } from '@react-three/drei';
+import { Environment } from '@react-three/drei';
 import * as THREE from 'three';
-import { CafeUmbrellaSet } from './ParisZone';
+import { CafeUmbrellaSet, LowPolyTree } from './ParisZone';
 
-/**
- * Shiny Chrome Atomium Monument (9 metallic spheres + connecting tubes + 3 structural legs + base pavilion)
- */
+function createSkyCloudEquirectTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  // Blue sky upper half -> bright plaza lower half
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0.0, '#2276c2');
+  grad.addColorStop(0.45, '#5bb5ea');
+  grad.addColorStop(0.52, '#d9eefc');
+  grad.addColorStop(0.55, '#c7d8e8');
+  grad.addColorStop(1.0, '#eef5fb');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 256);
+
+  // Fluffy white clouds reflected crisply in Atomium chrome spheres
+  const clouds = [
+    [70, 82, 42],
+    [102, 76, 36],
+    [130, 88, 30],
+    [220, 74, 48],
+    [256, 68, 52],
+    [295, 78, 40],
+    [385, 84, 46],
+    [422, 76, 42],
+    [458, 88, 34]
+  ];
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  clouds.forEach(([x, y, r]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 const ChromeAtomium: React.FC<{ position: [number, number, number] }> = ({ position }) => {
-  // Cube vertices rotated standing on one corner (classic Atomium orientation)
   const spherePositions = useMemo<[number, number, number][]>(
     () => [
-      [0, 10.6, 0], // Center sphere
-      [0, 18.8, 0], // Top peak sphere
-      [0, 2.8, 0], // Bottom inner sphere
-      [-5.8, 14.2, 2.2], // Upper-left front
-      [5.8, 14.2, 2.2], // Upper-right front
-      [0, 14.2, -5.8], // Upper back
-      [-5.8, 7.0, -2.2], // Lower-left back
-      [5.8, 7.0, -2.2], // Lower-right back
-      [0, 7.0, 5.8] // Lower front
+      [0, 10.6, 0],
+      [0, 19.0, 0],
+      [0, 2.8, 0],
+      [-5.9, 14.4, 2.2],
+      [5.9, 14.4, 2.2],
+      [0, 14.4, -5.9],
+      [-5.9, 7.0, -2.2],
+      [5.9, 7.0, -2.2],
+      [0, 7.0, 5.9]
     ],
     []
   );
 
-  // Connecting tube pairs (indices into spherePositions)
   const edges = useMemo<[number, number][]>(
     () => [
       [0, 1],
@@ -68,39 +104,44 @@ const ChromeAtomium: React.FC<{ position: [number, number, number] }> = ({ posit
     <group position={position}>
       {/* Central Entry Pavilion */}
       <mesh castShadow receiveShadow position={[0, 1.35, 3.2]}>
-        <boxGeometry args={[8.2, 2.7, 4.6]} />
-        <meshStandardMaterial color="#8d939c" roughness={0.65} />
+        <boxGeometry args={[8.4, 2.7, 4.6]} />
+        <meshStandardMaterial color="#878e97" roughness={0.62} />
       </mesh>
       <mesh position={[0, 1.15, 5.55]}>
         <boxGeometry args={[2.1, 2.3, 0.18]} />
-        <meshStandardMaterial color="#4c515a" roughness={0.5} />
+        <meshStandardMaterial color="#494e58" roughness={0.5} />
       </mesh>
 
-      {/* 3 Support Bipod Legs */}
-      {[-4.8, 4.8].map((lx, i) => (
-        <mesh key={i} castShadow position={[lx * 0.9, 3.6, -1.6]} rotation={[0.18, 0, lx > 0 ? 0.16 : -0.16]}>
+      {/* 3 Diagonal Support Bipods */}
+      {[-5.0, 5.0].map((lx, i) => (
+        <mesh
+          key={i}
+          castShadow
+          position={[lx * 0.9, 3.6, -1.6]}
+          rotation={[0.18, 0, lx > 0 ? 0.16 : -0.16]}
+        >
           <boxGeometry args={[0.95, 7.6, 0.95]} />
-          <meshStandardMaterial color="#dce4ee" roughness={0.35} metalness={0.45} />
+          <meshStandardMaterial color="#dde6ef" roughness={0.32} metalness={0.5} />
         </mesh>
       ))}
 
       {/* Connecting Tubes */}
       {tubes.map((t, i) => (
         <mesh key={i} position={t.mid} quaternion={t.quat} castShadow>
-          <cylinderGeometry args={[0.38, 0.38, t.len, 12]} />
-          <meshStandardMaterial color="#d2dbe6" metalness={0.85} roughness={0.22} />
+          <cylinderGeometry args={[0.38, 0.38, t.len, 14]} />
+          <meshStandardMaterial color="#d2dce8" metalness={0.88} roughness={0.2} envMapIntensity={1.2} />
         </mesh>
       ))}
 
       {/* 9 Chrome Reflective Spheres */}
       {spherePositions.map((pos, i) => (
         <mesh key={i} position={pos} castShadow>
-          <sphereGeometry args={[1.95, 28, 28]} />
+          <sphereGeometry args={[2.0, 32, 32]} />
           <meshStandardMaterial
-            color="#eef5fc"
-            metalness={0.94}
-            roughness={0.08}
-            envMapIntensity={1.45}
+            color="#f0f7ff"
+            metalness={0.96}
+            roughness={0.05}
+            envMapIntensity={1.6}
           />
         </mesh>
       ))}
@@ -108,10 +149,6 @@ const ChromeAtomium: React.FC<{ position: [number, number, number] }> = ({ posit
   );
 };
 
-/**
- * Giant 3D Pastel-Pink "GET IN TOUCH" Standing Letters
- * Built procedurally from clean bevelled boxes so zero external font JSON files are required.
- */
 const GetInTouchLetters: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   const letters = 'GET IN TOUCH'.split('');
   const renderGlyph = (ch: string) => {
@@ -120,72 +157,70 @@ const GetInTouchLetters: React.FC<{ position: [number, number, number] }> = ({ p
       case 'G':
         return (
           <group>
-            <mesh position={[-0.45, 0, 0]}><boxGeometry args={[0.35, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, 0.8, 0]}><boxGeometry args={[1.2, 0.35, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, -0.8, 0]}><boxGeometry args={[1.2, 0.35, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.42, -0.32, 0]}><boxGeometry args={[0.35, 0.85, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.2, 0.05, 0]}><boxGeometry args={[0.6, 0.3, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[-0.45, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, 0.82, 0]}><boxGeometry args={[1.22, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, -0.82, 0]}><boxGeometry args={[1.22, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.42, -0.32, 0]}><boxGeometry args={[0.36, 0.88, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.2, 0.05, 0]}><boxGeometry args={[0.62, 0.32, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       case 'E':
         return (
           <group>
-            <mesh position={[-0.42, 0, 0]}><boxGeometry args={[0.35, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.05, 0.8, 0]}><boxGeometry args={[1.1, 0.32, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, 0, 0]}><boxGeometry args={[0.95, 0.3, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.05, -0.8, 0]}><boxGeometry args={[1.1, 0.32, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[-0.42, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.05, 0.82, 0]}><boxGeometry args={[1.12, 0.34, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, 0, 0]}><boxGeometry args={[0.96, 0.32, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.05, -0.82, 0]}><boxGeometry args={[1.12, 0.34, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       case 'T':
         return (
           <group>
-            <mesh position={[0, 0.8, 0]}><boxGeometry args={[1.25, 0.34, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, -0.05, 0]}><boxGeometry args={[0.38, 1.8, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, 0.82, 0]}><boxGeometry args={[1.28, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, -0.05, 0]}><boxGeometry args={[0.4, 1.85, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       case 'I':
-        return (
-          <mesh><boxGeometry args={[0.4, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-        );
+        return <mesh><boxGeometry args={[0.42, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>;
       case 'N':
         return (
           <group>
-            <mesh position={[-0.42, 0, 0]}><boxGeometry args={[0.34, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.42, 0, 0]}><boxGeometry args={[0.34, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, 0, 0]} rotation={[0, 0, -0.42]}><boxGeometry args={[0.32, 1.95, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[-0.42, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.42, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, 0, 0]} rotation={[0, 0, -0.42]}><boxGeometry args={[0.34, 2.0, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       case 'O':
         return (
           <group>
-            <mesh position={[-0.44, 0, 0]}><boxGeometry args={[0.34, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.44, 0, 0]}><boxGeometry args={[0.34, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, 0.8, 0]}><boxGeometry args={[1.2, 0.34, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, -0.8, 0]}><boxGeometry args={[1.2, 0.34, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[-0.44, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.44, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, 0.82, 0]}><boxGeometry args={[1.22, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, -0.82, 0]}><boxGeometry args={[1.22, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       case 'U':
         return (
           <group>
-            <mesh position={[-0.44, 0.1, 0]}><boxGeometry args={[0.34, 1.75, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.44, 0.1, 0]}><boxGeometry args={[0.34, 1.75, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, -0.8, 0]}><boxGeometry args={[1.22, 0.34, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[-0.44, 0.1, 0]}><boxGeometry args={[0.36, 1.78, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.44, 0.1, 0]}><boxGeometry args={[0.36, 1.78, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, -0.82, 0]}><boxGeometry args={[1.24, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       case 'C':
         return (
           <group>
-            <mesh position={[-0.44, 0, 0]}><boxGeometry args={[0.34, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.04, 0.8, 0]}><boxGeometry args={[1.15, 0.34, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.04, -0.8, 0]}><boxGeometry args={[1.15, 0.34, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[-0.44, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.04, 0.82, 0]}><boxGeometry args={[1.18, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.04, -0.82, 0]}><boxGeometry args={[1.18, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       case 'H':
         return (
           <group>
-            <mesh position={[-0.44, 0, 0]}><boxGeometry args={[0.34, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0.44, 0, 0]}><boxGeometry args={[0.34, 1.9, 0.45]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, 0, 0]}><boxGeometry args={[1.1, 0.34, 0.45]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[-0.44, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0.44, 0, 0]}><boxGeometry args={[0.36, 1.95, 0.48]} /><meshStandardMaterial color={color} /></mesh>
+            <mesh position={[0, 0, 0]}><boxGeometry args={[1.12, 0.36, 0.48]} /><meshStandardMaterial color={color} /></mesh>
           </group>
         );
       default:
@@ -196,7 +231,7 @@ const GetInTouchLetters: React.FC<{ position: [number, number, number] }> = ({ p
   return (
     <group position={position}>
       {letters.map((ch, idx) => (
-        <group key={idx} position={[(idx - (letters.length - 1) / 2) * 1.55, 0.95, 0]}>
+        <group key={idx} position={[(idx - (letters.length - 1) / 2) * 1.62, 0.98, 0]}>
           {renderGlyph(ch)}
         </group>
       ))}
@@ -209,24 +244,29 @@ const BelgianGableBuilding: React.FC<{
   rotation?: [number, number, number];
   color?: string;
   height?: number;
-}> = ({ position, rotation = [0, 0, 0], color = '#9ab8d0', height = 7.4 }) => (
+  hasSpire?: boolean;
+}> = ({ position, rotation = [0, 0, 0], color = '#9ab8d0', height = 7.6, hasSpire = false }) => (
   <group position={position} rotation={rotation}>
     <mesh castShadow receiveShadow position={[0, height / 2, 0]}>
-      <boxGeometry args={[4.4, height, 4.4]} />
+      <boxGeometry args={[4.6, height, 4.4]} />
       <meshStandardMaterial color={color} roughness={0.82} />
     </mesh>
-    {/* Stepped Flemish gable */}
-    <mesh castShadow position={[0, height + 0.7, 0]}>
-      <boxGeometry args={[2.8, 1.4, 4.2]} />
+    <mesh castShadow position={[0, height + 0.72, 0]}>
+      <boxGeometry args={[2.9, 1.44, 4.2]} />
       <meshStandardMaterial color={color} roughness={0.82} />
     </mesh>
-    <mesh castShadow position={[0, height + 1.65, 0]}>
-      <boxGeometry args={[1.4, 0.85, 4.0]} />
+    <mesh castShadow position={[0, height + 1.68, 0]}>
+      <boxGeometry args={[1.5, 0.9, 4.0]} />
       <meshStandardMaterial color={color} roughness={0.82} />
     </mesh>
-    {/* Windows */}
-    {[height * 0.32, height * 0.65].map((wy, r) =>
-      [-1.1, 0, 1.1].map((wx, c) => (
+    {hasSpire && (
+      <mesh position={[0, height + 3.2, 0]}>
+        <coneGeometry args={[0.6, 2.4, 4]} />
+        <meshStandardMaterial color="#7b99b5" roughness={0.78} />
+      </mesh>
+    )}
+    {[height * 0.3, height * 0.56, height * 0.8].map((wy, r) =>
+      [-1.18, 0, 1.18].map((wx, c) => (
         <mesh key={`${r}-${c}`} position={[wx, wy, 2.24]}>
           <boxGeometry args={[0.62, 1.15, 0.06]} />
           <meshStandardMaterial color="#67839b" />
@@ -265,66 +305,84 @@ const LowPolyParkedCar: React.FC<{ position: [number, number, number]; color?: s
 
 export const BrusselsContactZone: React.FC<{ smoothProgress: number }> = ({ smoothProgress }) => {
   const isContactZone = smoothProgress > 0.84;
+  const skyEnvTex = useMemo(() => createSkyCloudEquirectTexture(), []);
+
+  // Curved continuous Grand-Place ring of Belgian stepped-gable buildings
+  const plazaBuildings = useMemo(() => {
+    const colors = ['#98b9d3', '#87a8c5', '#a6c2da', '#8fb1cd'];
+    const items: {
+      pos: [number, number, number];
+      rotY: number;
+      color: string;
+      height: number;
+      hasSpire: boolean;
+    }[] = [];
+    for (let i = -6; i <= 6; i++) {
+      if (Math.abs(i) <= 1) continue; // Keep center open behind Atomium
+      const angle = i * 0.21;
+      const radius = 21.5;
+      const x = Math.sin(angle) * radius;
+      const z = -265 - Math.cos(angle) * 18;
+      items.push({
+        pos: [x, 0, z],
+        rotY: -angle,
+        color: colors[Math.abs(i) % colors.length],
+        height: 7.0 + (Math.abs(i) % 3) * 0.8,
+        hasSpire: Math.abs(i) === 3 || Math.abs(i) === 5
+      });
+    }
+    return items;
+  }, []);
 
   return (
     <group>
-      {/* Procedural Sky Reflection Map for Chrome Atomium */}
-      {isContactZone && (
-        <Environment resolution={128}>
-          <Lightformer form="rect" intensity={2.2} color="#3a9ce6" scale={[30, 14, 1]} position={[0, 16, 0]} rotation={[Math.PI / 2, 0, 0]} />
-          <Lightformer form="circle" intensity={3.5} color="#ffffff" scale={10} position={[-12, 10, -10]} />
-          <Lightformer form="circle" intensity={3.0} color="#ffffff" scale={12} position={[12, 9, -8]} />
-          <Lightformer form="rect" intensity={1.1} color="#dce9f5" scale={[40, 20, 1]} position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} />
-        </Environment>
-      )}
+      {isContactZone && <Environment map={skyEnvTex} />}
 
       {/* Bright Daytime Plaza Ground */}
       <mesh receiveShadow position={[0, -0.05, -268]}>
-        <boxGeometry args={[92, 0.1, 66]} />
+        <boxGeometry args={[96, 0.1, 68]} />
         <meshStandardMaterial color="#e8eef4" roughness={0.9} />
       </mesh>
-      {/* Sunlit White Pedestrian Walkway */}
+      {/* Glowing Sunlit White Pedestrian Walkway */}
       <mesh receiveShadow position={[0, 0.01, -252]}>
-        <planeGeometry args={[10.5, 28]} />
-        <meshStandardMaterial color="#ffffff" emissive="#e9f4ff" emissiveIntensity={0.25} roughness={0.85} />
+        <planeGeometry args={[10.5, 30]} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#ffffff"
+          emissiveIntensity={0.42}
+          roughness={0.85}
+        />
       </mesh>
 
-      {/* Chrome Atomium Centerpiece */}
       <ChromeAtomium position={[0, 0, -278]} />
-
-      {/* Giant 3D Pink GET IN TOUCH Letters */}
       <GetInTouchLetters position={[0, 0.05, -273]} />
 
-      {/* Pastel-Blue Belgian Stepped-Gable Buildings */}
-      <BelgianGableBuilding position={[-15.5, 0, -268]} rotation={[0, 0.45, 0]} color="#9abbd5" height={8.0} />
-      <BelgianGableBuilding position={[-19.5, 0, -274]} rotation={[0, 0.2, 0]} color="#88aac7" height={7.2} />
-      <BelgianGableBuilding position={[-12.5, 0, -280]} rotation={[0, 0.15, 0]} color="#a9c5dc" height={7.6} />
-
-      <BelgianGableBuilding position={[15.5, 0, -268]} rotation={[0, -0.45, 0]} color="#9abbd5" height={8.0} />
-      <BelgianGableBuilding position={[19.5, 0, -274]} rotation={[0, -0.2, 0]} color="#89abc7" height={7.4} />
-      <BelgianGableBuilding position={[12.5, 0, -280]} rotation={[0, -0.15, 0]} color="#a8c4db" height={7.8} />
-
-      {/* Plaza Trees, Pink Cafe Umbrellas & Low-Poly Parked Car */}
-      {[-8.5, -5.8, 5.8, 8.5].map((tx, i) => (
-        <group key={i} position={[tx, 0, -267]}>
-          <mesh castShadow position={[0, 0.9, 0]}>
-            <cylinderGeometry args={[0.07, 0.1, 1.8, 7]} />
-            <meshStandardMaterial color="#7d7276" />
-          </mesh>
-          <mesh castShadow position={[0, 2.0, 0]}>
-            <dodecahedronGeometry args={[0.78, 1]} />
-            <meshStandardMaterial color="#9ec182" flatShading />
-          </mesh>
-        </group>
+      {/* Continuous Curved Grand-Place Belgian Facades */}
+      {plazaBuildings.map((b, idx) => (
+        <BelgianGableBuilding
+          key={idx}
+          position={b.pos}
+          rotation={[0, b.rotY, 0]}
+          color={b.color}
+          height={b.height}
+          hasSpire={b.hasSpire}
+        />
       ))}
 
-      {/* Striped Pink Cafe Umbrellas */}
+      {/* Foreground side buildings framing left & right edges */}
+      <BelgianGableBuilding position={[-18.5, 0, -262]} rotation={[0, 0.85, 0]} color="#9bbbd5" height={7.8} />
+      <BelgianGableBuilding position={[18.5, 0, -262]} rotation={[0, -0.85, 0]} color="#9bbbd5" height={7.8} />
+
+      <LowPolyTree position={[-9.5, 0, -267]} scale={0.85} />
+      <LowPolyTree position={[-6.2, 0, -267.5]} scale={0.8} />
+      <LowPolyTree position={[6.2, 0, -267.5]} scale={0.8} />
+      <LowPolyTree position={[9.5, 0, -267]} scale={0.85} />
+
       <CafeUmbrellaSet position={[-8.2, 0, -265.2]} />
       <CafeUmbrellaSet position={[-6.4, 0, -265.6]} />
       <CafeUmbrellaSet position={[6.4, 0, -265.6]} />
       <CafeUmbrellaSet position={[8.2, 0, -265.2]} />
 
-      {/* Parked Car on the right foreground */}
       <LowPolyParkedCar position={[7.4, 0.04, -257.5]} color="#8ba8be" />
     </group>
   );

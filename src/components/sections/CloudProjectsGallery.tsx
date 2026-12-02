@@ -8,53 +8,75 @@ const CardArtworkSvg: React.FC<{ type: ProjectItem['artworkType'] }> = ({ type }
   switch (type) {
     case 'blockchain':
       return (
-        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none">
-          <circle cx="160" cy="180" r="95" stroke="#fff" strokeWidth="1.2" strokeDasharray="6 6" />
-          <polygon points="160,70 250,122 250,238 160,290 70,238 70,122" stroke="#fff" strokeWidth="1.4" />
-          <line x1="70" y1="122" x2="250" y2="238" stroke="#fff" strokeWidth="1" />
-          <line x1="250" y1="122" x2="70" y2="238" stroke="#fff" strokeWidth="1" />
+        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none" style={{ opacity: 0.48 }}>
+          <defs>
+            <radialGradient id="bcGlow" cx="0.5" cy="0.4" r="0.5">
+              <stop offset="0%" stopColor="#f3b2d4" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#1d1524" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="420" fill="url(#bcGlow)" />
+          <path d="M-20 80 Q90 40 160 120 T340 100" stroke="#fff" strokeWidth="1" opacity="0.45" />
+          <path d="M-20 140 Q90 100 160 180 T340 160" stroke="#fff" strokeWidth="1" opacity="0.35" />
+          <circle cx="160" cy="180" r="102" stroke="#fff" strokeWidth="1.2" strokeDasharray="5 5" />
+          <polygon points="160,64 256,120 256,240 160,296 64,240 64,120" stroke="#fff" strokeWidth="1.5" />
+          <line x1="64" y1="120" x2="256" y2="240" stroke="#fff" strokeWidth="1" />
+          <line x1="256" y1="120" x2="64" y2="240" stroke="#fff" strokeWidth="1" />
+          <circle cx="160" cy="64" r="6" fill="#fff" />
+          <circle cx="256" cy="120" r="6" fill="#fff" />
+          <circle cx="64" cy="240" r="6" fill="#fff" />
         </svg>
       );
     case 'car':
       return (
-        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none">
-          <path d="M20 300 Q160 190 300 280" stroke="#fff" strokeWidth="2" />
-          <path d="M20 330 Q160 220 300 310" stroke="#fff" strokeWidth="1.2" strokeDasharray="8 6" />
-          <circle cx="160" cy="145" r="56" stroke="#fff" strokeWidth="1.5" />
-          <path d="M126 145 L160 112 L194 145" stroke="#fff" strokeWidth="1.5" />
+        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none" style={{ opacity: 0.48 }}>
+          {/* Topographic route map style matching SAN RITA card in reference */}
+          <path d="M10 40 C90 70 110 140 175 150 C240 160 260 220 310 255" stroke="#fff" strokeWidth="2.2" strokeDasharray="8 6" />
+          <path d="M-10 190 C70 180 120 230 160 270 C200 310 260 290 330 330" stroke="#fff" strokeWidth="1.4" opacity="0.65" />
+          <path d="M20 320 Q160 200 300 290" stroke="#fff" strokeWidth="1.2" opacity="0.5" />
+          <circle cx="160" cy="150" r="36" stroke="#c4f3d6" strokeWidth="2" opacity="0.8" />
+          <circle cx="160" cy="150" r="14" fill="#fff" opacity="0.8" />
+          <circle cx="95" cy="95" r="7" stroke="#fff" strokeWidth="2" />
+          <circle cx="245" cy="210" r="7" stroke="#fff" strokeWidth="2" />
         </svg>
       );
     case 'wordpress':
       return (
-        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none">
-          <rect x="40" y="65" width="240" height="230" rx="12" stroke="#fff" strokeWidth="1.4" />
-          <line x1="40" y1="105" x2="280" y2="105" stroke="#fff" strokeWidth="1.2" />
-          <rect x="64" y="130" width="90" height="75" stroke="#fff" strokeWidth="1.2" />
-          <rect x="170" y="130" width="86" height="32" stroke="#fff" strokeWidth="1.2" />
-          <rect x="170" y="174" width="86" height="32" stroke="#fff" strokeWidth="1.2" />
+        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none" style={{ opacity: 0.45 }}>
+          <rect x="34" y="45" width="252" height="270" rx="10" stroke="#fff" strokeWidth="1.4" />
+          <line x1="34" y1="90" x2="286" y2="90" stroke="#fff" strokeWidth="1.2" />
+          <circle cx="58" cy="68" r="6" fill="#fff" />
+          <circle cx="78" cy="68" r="6" fill="#fff" opacity="0.6" />
+          <rect x="58" y="115" width="104" height="92" stroke="#fff" strokeWidth="1.3" />
+          <rect x="176" y="115" width="88" height="40" stroke="#fff" strokeWidth="1.2" />
+          <rect x="176" y="167" width="88" height="40" stroke="#fff" strokeWidth="1.2" />
+          <path d="M58 242 H264 M58 264 H220 M58 286 H180" stroke="#fff" strokeWidth="1.6" />
         </svg>
       );
     case 'shopify':
       return (
-        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none">
-          <path d="M90 130 L230 130 L248 295 L72 295 Z" stroke="#fff" strokeWidth="1.5" />
-          <path d="M124 130 C124 85 196 85 196 130" stroke="#fff" strokeWidth="1.6" />
-          <circle cx="160" cy="212" r="34" stroke="#fff" strokeWidth="1.2" />
+        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none" style={{ opacity: 0.45 }}>
+          <path d="M84 128 L236 128 L256 305 L64 305 Z" stroke="#fff" strokeWidth="1.6" />
+          <path d="M122 128 C122 80 198 80 198 128" stroke="#fff" strokeWidth="1.8" />
+          <circle cx="160" cy="214" r="44" stroke="#fff" strokeWidth="1.4" />
+          <path d="M142 214 L156 228 L182 198" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       );
     case 'portfolio':
       return (
-        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none">
-          <path d="M30 90 Q160 40 290 120 T30 260" stroke="#fff" strokeWidth="1.3" />
-          <path d="M30 150 Q160 100 290 180 T30 320" stroke="#fff" strokeWidth="1" />
+        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none" style={{ opacity: 0.45 }}>
+          <path d="M20 85 Q160 30 300 115 T20 260" stroke="#fff" strokeWidth="1.5" />
+          <path d="M20 145 Q160 90 300 175 T20 320" stroke="#fff" strokeWidth="1.2" />
+          <polygon points="160,72 224,185 96,185" stroke="#fff" strokeWidth="1.4" />
         </svg>
       );
     default:
       return (
-        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none">
-          <circle cx="160" cy="180" r="88" stroke="#fff" strokeWidth="1.2" />
-          <ellipse cx="160" cy="180" rx="125" ry="38" stroke="#fff" strokeWidth="1.2" transform="rotate(-22 160 180)" />
-          <ellipse cx="160" cy="180" rx="125" ry="38" stroke="#fff" strokeWidth="1.2" transform="rotate(22 160 180)" />
+        <svg className="cloud-card-bg-pattern" viewBox="0 0 320 420" fill="none" style={{ opacity: 0.48 }}>
+          <circle cx="160" cy="175" r="94" stroke="#fff" strokeWidth="1.3" />
+          <ellipse cx="160" cy="175" rx="134" ry="40" stroke="#fff" strokeWidth="1.3" transform="rotate(-24 160 175)" />
+          <ellipse cx="160" cy="175" rx="134" ry="40" stroke="#fff" strokeWidth="1.3" transform="rotate(24 160 175)" />
+          <circle cx="160" cy="175" r="18" fill="#fff" opacity="0.35" />
         </svg>
       );
   }

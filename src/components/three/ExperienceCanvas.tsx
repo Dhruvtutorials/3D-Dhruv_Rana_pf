@@ -11,6 +11,7 @@ import { ParisZone } from './ParisZone';
 import { LuxembourgAndClouds } from './LuxembourgAndClouds';
 import { BrusselsContactZone } from './BrusselsContactZone';
 import { CharacterDirector } from './CharacterAndScooter';
+import { PostEffects } from './PostEffects';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -79,6 +80,7 @@ const SceneDirector: React.FC = () => {
       <LuxembourgAndClouds smoothProgress={smoothProgress} />
       <BrusselsContactZone smoothProgress={smoothProgress} />
       <CharacterDirector smoothProgress={smoothProgress} velocity={scrollVelocity} />
+      <PostEffects />
     </>
   );
 };

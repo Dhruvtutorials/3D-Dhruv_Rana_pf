@@ -30,26 +30,27 @@ const WATER_FRAG = /* glsl */ `
   }
 
   void main() {
-    vec2 uv = vUv * vec2(22.0, 14.0);
+    vec2 uv = vUv * vec2(26.0, 16.0);
     float n1 = noise(uv + vec2(uTime * 0.22, uTime * 0.12));
-    float n2 = noise(uv * 2.3 - vec2(uTime * 0.16, uTime * 0.28));
+    float n2 = noise(uv * 2.5 - vec2(uTime * 0.16, uTime * 0.28));
     float wave = (n1 + n2) * 0.5;
 
-    vec3 deepWater = vec3(0.11, 0.31, 0.5);
-    vec3 midWater = vec3(0.21, 0.45, 0.66);
-    vec3 sunsetGlint = vec3(0.96, 0.74, 0.67);
+    // Reference deep teal-blue river reflecting sunset pink/gold patches
+    vec3 deepWater = vec3(0.11, 0.31, 0.51);
+    vec3 midWater = vec3(0.22, 0.47, 0.68);
+    vec3 sunsetPatch = vec3(0.92, 0.72, 0.68);
 
-    vec3 col = mix(deepWater, midWater, smoothstep(0.28, 0.75, wave));
-    float shimmer = smoothstep(0.66, 0.88, wave);
-    col = mix(col, sunsetGlint, shimmer * 0.45);
+    vec3 col = mix(deepWater, midWater, smoothstep(0.25, 0.72, wave));
+    float shimmer = smoothstep(0.62, 0.88, wave);
+    col = mix(col, sunsetPatch, shimmer * 0.52);
 
-    gl_FragColor = vec4(col, 0.97);
+    gl_FragColor = vec4(col, 0.98);
   }
 `;
 
 /**
- * Detailed matte-pastel Parisian Haussmann building with dormer roof windows,
- * cornice ledge, recessed arched windows, and shopfront awning.
+ * Rich matte-pastel Parisian Haussmann building with balcony cornices,
+ * arched window recesses, roof dormers, and warm chimneys.
  */
 export const HaussmannBuilding: React.FC<{
   position: [number, number, number];
@@ -62,42 +63,46 @@ export const HaussmannBuilding: React.FC<{
 }> = ({
   position,
   rotation = [0, 0, 0],
-  width = 5.6,
-  height = 8.6,
-  depth = 5.2,
+  width = 5.8,
+  height = 8.8,
+  depth = 5.4,
   color = '#cf9693',
   roofColor = '#b47c7e'
 }) => {
-  const windowRows = [height * 0.34, height * 0.58, height * 0.81];
-  const windowCols = [-width * 0.28, 0, width * 0.28];
+  const windowRows = [height * 0.34, height * 0.58, height * 0.8];
+  const windowCols = [-width * 0.29, 0, width * 0.29];
 
   return (
     <group position={position} rotation={rotation}>
-      {/* Main facade block */}
       <mesh castShadow receiveShadow position={[0, height / 2, 0]}>
         <boxGeometry args={[width, height, depth]} />
         <meshStandardMaterial color={color} roughness={0.86} />
       </mesh>
-      {/* Cornice trim */}
-      <mesh position={[0, height + 0.08, 0]}>
-        <boxGeometry args={[width + 0.25, 0.22, depth + 0.25]} />
-        <meshStandardMaterial color="#dfb0aa" roughness={0.85} />
+      {/* Stone balcony band */}
+      <mesh position={[0, height * 0.46, depth / 2 + 0.08]}>
+        <boxGeometry args={[width + 0.12, 0.18, 0.22]} />
+        <meshStandardMaterial color="#e0b5b0" roughness={0.84} />
+      </mesh>
+      {/* Upper cornice trim */}
+      <mesh position={[0, height + 0.09, 0]}>
+        <boxGeometry args={[width + 0.26, 0.24, depth + 0.26]} />
+        <meshStandardMaterial color="#e0b5b0" roughness={0.84} />
       </mesh>
       {/* Mansard pitched roof */}
-      <mesh castShadow receiveShadow position={[0, height + 1.15, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <cylinderGeometry args={[width * 0.44, width * 0.73, 2.2, 4]} />
+      <mesh castShadow receiveShadow position={[0, height + 1.2, 0]} rotation={[0, Math.PI / 4, 0]}>
+        <cylinderGeometry args={[width * 0.44, width * 0.73, 2.3, 4]} />
         <meshStandardMaterial color={roofColor} roughness={0.85} />
       </mesh>
-      {/* Roof dormer gables */}
-      {[-width * 0.24, width * 0.24].map((dx, i) => (
-        <mesh key={i} castShadow position={[dx, height + 0.9, depth * 0.36]}>
-          <boxGeometry args={[0.85, 0.95, 0.65]} />
+      {/* Roof dormer windows */}
+      {[-width * 0.24, 0, width * 0.24].map((dx, i) => (
+        <mesh key={i} castShadow position={[dx, height + 0.92, depth * 0.35]}>
+          <boxGeometry args={[0.78, 0.96, 0.65]} />
           <meshStandardMaterial color={color} roughness={0.84} />
         </mesh>
       ))}
-      {/* Chimney */}
-      <mesh castShadow position={[width * 0.22, height + 2.2, -depth * 0.12]}>
-        <boxGeometry args={[0.58, 1.45, 0.58]} />
+      {/* Chimneys */}
+      <mesh castShadow position={[width * 0.22, height + 2.25, -depth * 0.12]}>
+        <boxGeometry args={[0.58, 1.5, 0.58]} />
         <meshStandardMaterial color={color} roughness={0.88} />
       </mesh>
       {/* Recessed windows + sill */}
@@ -105,53 +110,63 @@ export const HaussmannBuilding: React.FC<{
         windowCols.map((wx, cIdx) => (
           <group key={`${rIdx}-${cIdx}`} position={[wx, wy, depth / 2 + 0.03]}>
             <mesh>
-              <boxGeometry args={[0.78, 1.28, 0.08]} />
-              <meshStandardMaterial color="#87555b" roughness={0.82} />
+              <boxGeometry args={[0.8, 1.32, 0.08]} />
+              <meshStandardMaterial color="#835258" roughness={0.82} />
             </mesh>
-            <mesh position={[0, -0.68, 0.05]}>
-              <boxGeometry args={[0.92, 0.1, 0.12]} />
+            <mesh position={[0, -0.7, 0.05]}>
+              <boxGeometry args={[0.94, 0.1, 0.12]} />
               <meshStandardMaterial color="#e0b5af" roughness={0.8} />
             </mesh>
           </group>
         ))
       )}
-      {/* Ground floor arched doorway & awning */}
-      <mesh position={[0, 1.0, depth / 2 + 0.03]}>
-        <boxGeometry args={[1.3, 2.0, 0.08]} />
-        <meshStandardMaterial color="#7d4f55" roughness={0.82} />
+      {/* Ground floor shopfront & awning */}
+      <mesh position={[0, 1.05, depth / 2 + 0.03]}>
+        <boxGeometry args={[1.45, 2.1, 0.08]} />
+        <meshStandardMaterial color="#7b4d53" roughness={0.82} />
       </mesh>
-      <mesh castShadow position={[0, 2.15, depth / 2 + 0.45]} rotation={[0.25, 0, 0]}>
-        <boxGeometry args={[width * 0.92, 0.14, 0.92]} />
+      <mesh castShadow position={[0, 2.2, depth / 2 + 0.45]} rotation={[0.25, 0, 0]}>
+        <boxGeometry args={[width * 0.92, 0.14, 0.94]} />
         <meshStandardMaterial color={roofColor} roughness={0.82} />
       </mesh>
     </group>
   );
 };
 
+/**
+ * Multi-cluster leafy low-poly tree matching step_12_shot_2.png
+ */
 export const LowPolyTree: React.FC<{
   position: [number, number, number];
   scale?: number;
-  foliageColor?: string;
-}> = ({ position, scale = 1, foliageColor = '#a3b37d' }) => (
-  <group position={position} scale={scale}>
-    <mesh castShadow position={[0, 1.15, 0]}>
-      <cylinderGeometry args={[0.08, 0.13, 2.3, 7]} />
-      <meshStandardMaterial color="#96848a" roughness={0.9} />
-    </mesh>
-    <mesh castShadow position={[0, 2.6, 0]}>
-      <dodecahedronGeometry args={[1.05, 1]} />
-      <meshStandardMaterial color={foliageColor} roughness={0.88} flatShading />
-    </mesh>
-    <mesh castShadow position={[0.42, 2.3, 0.22]}>
-      <dodecahedronGeometry args={[0.68, 1]} />
-      <meshStandardMaterial color="#b7c288" roughness={0.88} flatShading />
-    </mesh>
-    <mesh castShadow position={[-0.38, 2.35, -0.18]}>
-      <dodecahedronGeometry args={[0.62, 1]} />
-      <meshStandardMaterial color="#95a66f" roughness={0.88} flatShading />
-    </mesh>
-  </group>
-);
+}> = ({ position, scale = 1 }) => {
+  const leafClusters = useMemo<[number, number, number, number, string][]>(
+    () => [
+      [0, 2.75, 0, 0.72, '#a7b87d'],
+      [-0.5, 2.45, 0.25, 0.55, '#95a76d'],
+      [0.52, 2.48, -0.18, 0.56, '#bac88d'],
+      [0.18, 3.18, 0.24, 0.5, '#c1ce95'],
+      [-0.25, 2.95, -0.35, 0.48, '#8d9f66'],
+      [0.35, 2.25, 0.42, 0.46, '#a0b278']
+    ],
+    []
+  );
+
+  return (
+    <group position={position} scale={scale}>
+      <mesh castShadow position={[0, 1.2, 0]}>
+        <cylinderGeometry args={[0.075, 0.13, 2.4, 7]} />
+        <meshStandardMaterial color="#a69ba0" roughness={0.88} />
+      </mesh>
+      {leafClusters.map(([x, y, z, r, col], idx) => (
+        <mesh key={idx} castShadow position={[x, y, z]} rotation={[idx, idx * 0.7, 0]}>
+          <icosahedronGeometry args={[r, 0]} />
+          <meshStandardMaterial color={col} roughness={0.88} flatShading />
+        </mesh>
+      ))}
+    </group>
+  );
+};
 
 export const CafeUmbrellaSet: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   const stripeTex = useMemo(() => {
@@ -194,34 +209,31 @@ export const CafeUmbrellaSet: React.FC<{ position: [number, number, number] }> =
 
 const StreetLamp: React.FC<{ position: [number, number, number] }> = ({ position }) => (
   <group position={position}>
-    <mesh castShadow position={[0, 0.35, 0]}>
-      <boxGeometry args={[0.52, 0.7, 0.52]} />
+    <mesh castShadow position={[0, 0.4, 0]}>
+      <boxGeometry args={[0.56, 0.8, 0.56]} />
       <meshStandardMaterial color="#d4b5b4" roughness={0.8} />
     </mesh>
-    <mesh castShadow position={[0, 1.55, 0]}>
-      <cylinderGeometry args={[0.09, 0.16, 1.9, 8]} />
+    <mesh castShadow position={[0, 1.65, 0]}>
+      <cylinderGeometry args={[0.09, 0.17, 1.95, 8]} />
       <meshStandardMaterial color="#bca1a5" roughness={0.72} />
     </mesh>
-    <mesh position={[0, 2.75, 0]}>
-      <cylinderGeometry args={[0.34, 0.2, 0.52, 4]} />
-      <meshStandardMaterial color="#ffe5c2" emissive="#ffb988" emissiveIntensity={0.45} />
+    <mesh position={[0, 2.85, 0]}>
+      <cylinderGeometry args={[0.35, 0.2, 0.54, 4]} />
+      <meshStandardMaterial color="#fff1d8" emissive="#ffc798" emissiveIntensity={0.65} />
     </mesh>
-    <mesh castShadow position={[0, 3.12, 0]}>
-      <coneGeometry args={[0.42, 0.26, 4]} />
+    <mesh castShadow position={[0, 3.22, 0]}>
+      <coneGeometry args={[0.44, 0.28, 4]} />
       <meshStandardMaterial color="#9c7e86" />
     </mesh>
   </group>
 );
 
-/**
- * Helper beam between two 3D points for genuine open Eiffel Tower lattice trusses.
- */
-const LatticeStrut: React.FC<{
+const GirderBeam: React.FC<{
   a: [number, number, number];
   b: [number, number, number];
-  radius?: number;
+  thickness?: number;
   color?: string;
-}> = ({ a, b, radius = 0.12, color = '#ab7374' }) => {
+}> = ({ a, b, thickness = 0.22, color = '#ab7374' }) => {
   const { pos, len, quat } = useMemo(() => {
     const va = new THREE.Vector3(...a);
     const vb = new THREE.Vector3(...b);
@@ -237,31 +249,22 @@ const LatticeStrut: React.FC<{
 
   return (
     <mesh position={pos} quaternion={quat} castShadow>
-      <cylinderGeometry args={[radius, radius, len, 6]} />
+      <boxGeometry args={[thickness, len, thickness]} />
       <meshStandardMaterial color={color} roughness={0.76} />
     </mesh>
   );
 };
 
 /**
- * Open iron lattice Eiffel Tower — sky, sunset, and Ferris Wheel are visible right through the trusses!
+ * Curved parabolic Eiffel Tower with genuine monumental box-girder lattice legs
+ * and sweeping arches matching step_6_media_0.png & step_10_media_0.png.
  */
 export const EiffelTower: React.FC<{ position: [number, number, number] }> = ({ position }) => {
-  const ironColor = '#aa7274';
-  const deckColor = '#935e63';
-
-  // Build open corner leg curves from ground (r=5.2) -> deck1 (r=3.1) -> deck2 (r=1.85) -> top (r=0.45)
-  const tiers = useMemo(
-    () => [
-      { y0: 0, y1: 7.8, r0: 5.2, r1: 3.1, segs: 3 },
-      { y0: 8.4, y1: 15.6, r0: 2.95, r1: 1.8, segs: 3 },
-      { y0: 16.2, y1: 31.5, r0: 1.65, r1: 0.46, segs: 5 }
-    ],
-    []
-  );
+  const ironColor = '#a77072';
+  const deckColor = '#8f5a60';
 
   const struts = useMemo(() => {
-    const list: { a: [number, number, number]; b: [number, number, number]; r: number }[] = [];
+    const list: { a: [number, number, number]; b: [number, number, number]; t: number }[] = [];
     const signs: [number, number][] = [
       [-1, -1],
       [1, -1],
@@ -269,98 +272,93 @@ export const EiffelTower: React.FC<{ position: [number, number, number] }> = ({ 
       [-1, 1]
     ];
 
-    tiers.forEach((tier, tIdx) => {
-      for (let s = 0; s < tier.segs; s++) {
-        const f0 = s / tier.segs;
-        const f1 = (s + 1) / tier.segs;
-        const y0 = THREE.MathUtils.lerp(tier.y0, tier.y1, f0);
-        const y1 = THREE.MathUtils.lerp(tier.y0, tier.y1, f1);
-        const r0 = THREE.MathUtils.lerp(tier.r0, tier.r1, f0);
-        const r1 = THREE.MathUtils.lerp(tier.r0, tier.r1, f1);
+    // Parabolic radius profile y in [0..32]
+    const radiusAt = (y: number) => {
+      const f = y / 32;
+      return 5.6 * Math.pow(1 - f, 1.55) + 0.45;
+    };
 
-        // 4 corner chords
-        for (let c = 0; c < 4; c++) {
-          const [sx, sz] = signs[c];
-          list.push({
-            a: [sx * r0, y0, sz * r0],
-            b: [sx * r1, y1, sz * r1],
-            r: tIdx === 0 ? 0.28 : tIdx === 1 ? 0.2 : 0.14
-          });
+    const yLevels = [0, 2.6, 5.4, 8.2, 11.4, 14.6, 17.8, 22.0, 26.8, 31.8];
 
-          // Horizontal ring & diagonal X-bracing on each face (skip lower base opening on seg 0-1 for arch!)
-          const next = (c + 1) % 4;
-          const [nx, nz] = signs[next];
-          if (!(tIdx === 0 && s < 2)) {
-            list.push({
-              a: [sx * r0, y0, sz * r0],
-              b: [nx * r1, y1, nz * r1],
-              r: 0.085
-            });
-            list.push({
-              a: [nx * r0, y0, nz * r0],
-              b: [sx * r1, y1, sz * r1],
-              r: 0.085
-            });
-          }
-          if (!(tIdx === 0 && s === 0)) {
-            list.push({
-              a: [sx * r1, y1, sz * r1],
-              b: [nx * r1, y1, nz * r1],
-              r: 0.095
-            });
-          }
+    for (let s = 0; s < yLevels.length - 1; s++) {
+      const y0 = yLevels[s];
+      const y1 = yLevels[s + 1];
+      const r0 = radiusAt(y0);
+      const r1 = radiusAt(y1);
+      const legThick = s < 3 ? 0.56 : s < 6 ? 0.38 : 0.26;
+      const braceThick = s < 3 ? 0.16 : 0.12;
+
+      for (let c = 0; c < 4; c++) {
+        const [sx, sz] = signs[c];
+        // Outer corner chord
+        list.push({ a: [sx * r0, y0, sz * r0], b: [sx * r1, y1, sz * r1], t: legThick });
+
+        // Inner leg chord on lower wide tiers so legs look like real Eiffel trusses
+        if (s < 5) {
+          const ir0 = r0 - (s < 3 ? 1.15 : 0.72);
+          const ir1 = r1 - (s < 3 ? 1.05 : 0.65);
+          list.push({ a: [sx * ir0, y0, sz * ir0], b: [sx * ir1, y1, sz * ir1], t: legThick * 0.72 });
+          list.push({ a: [sx * r0, y0, sz * r0], b: [sx * ir1, y1, sz * ir1], t: braceThick });
+          list.push({ a: [sx * ir0, y0, sz * ir0], b: [sx * r1, y1, sz * r1], t: braceThick });
+        }
+
+        // Cross-bracing across faces above base arch (s >= 2)
+        const next = (c + 1) % 4;
+        const [nx, nz] = signs[next];
+        if (s >= 2) {
+          list.push({ a: [sx * r0, y0, sz * r0], b: [nx * r1, y1, nz * r1], t: braceThick });
+          list.push({ a: [nx * r0, y0, nz * r0], b: [sx * r1, y1, sz * r1], t: braceThick });
+          list.push({ a: [sx * r1, y1, sz * r1], b: [nx * r1, y1, nz * r1], t: braceThick * 1.1 });
         }
       }
-    });
+    }
+
     return list;
-  }, [tiers]);
+  }, []);
 
   return (
     <group position={position}>
-      {/* 4 Stone Masonry Base Piers */}
       {[
         [-5.2, -5.2],
         [5.2, -5.2],
         [-5.2, 5.2],
         [5.2, 5.2]
       ].map(([px, pz], idx) => (
-        <mesh key={idx} castShadow receiveShadow position={[px, 0.8, pz]}>
-          <boxGeometry args={[2.1, 1.6, 2.1]} />
+        <mesh key={idx} castShadow receiveShadow position={[px, 0.85, pz]}>
+          <boxGeometry args={[2.25, 1.7, 2.25]} />
           <meshStandardMaterial color="#ca9392" roughness={0.84} />
         </mesh>
       ))}
 
-      {/* Lower Open Base Arches on all 4 sides */}
+      {/* Decorative Base Arches */}
       {[0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2].map((rot, idx) => (
         <group key={idx} rotation={[0, rot, 0]}>
-          <mesh position={[0, 3.8, 3.9]} rotation={[0.15, 0, 0]} castShadow>
-            <torusGeometry args={[2.8, 0.24, 6, 20, Math.PI]} />
+          <mesh position={[0, 3.85, 4.1]} rotation={[0.16, 0, 0]} castShadow>
+            <torusGeometry args={[3.05, 0.28, 6, 22, Math.PI]} />
             <meshStandardMaterial color={ironColor} roughness={0.78} />
           </mesh>
         </group>
       ))}
 
-      {/* Open Lattice Trusses */}
       {struts.map((st, i) => (
-        <LatticeStrut key={i} a={st.a} b={st.b} radius={st.r} color={ironColor} />
+        <GirderBeam key={i} a={st.a} b={st.b} thickness={st.t} color={ironColor} />
       ))}
 
-      {/* 1st & 2nd Observation Decks */}
-      <mesh castShadow position={[0, 8.1, 0]}>
-        <boxGeometry args={[6.8, 0.85, 6.8]} />
+      {/* 1st & 2nd Observation Decks with railings */}
+      <mesh castShadow position={[0, 8.35, 0]}>
+        <boxGeometry args={[7.4, 0.92, 7.4]} />
         <meshStandardMaterial color={deckColor} roughness={0.76} />
       </mesh>
-      <mesh castShadow position={[0, 15.9, 0]}>
-        <boxGeometry args={[4.1, 0.72, 4.1]} />
+      <mesh castShadow position={[0, 15.0, 0]}>
+        <boxGeometry args={[4.4, 0.78, 4.4]} />
         <meshStandardMaterial color={deckColor} roughness={0.76} />
       </mesh>
-      {/* Top Lantern & Spire */}
       <mesh castShadow position={[0, 32.0, 0]}>
-        <boxGeometry args={[1.15, 0.75, 1.15]} />
+        <boxGeometry args={[1.35, 0.85, 1.35]} />
         <meshStandardMaterial color={deckColor} roughness={0.7} />
       </mesh>
-      <mesh position={[0, 34.4, 0]}>
-        <cylinderGeometry args={[0.05, 0.28, 4.5, 8]} />
+      <mesh position={[0, 34.8, 0]}>
+        <cylinderGeometry args={[0.05, 0.28, 5.2, 8]} />
         <meshStandardMaterial color="#d4a09e" roughness={0.6} />
       </mesh>
     </group>
@@ -418,35 +416,29 @@ const FerrisWheel: React.FC<{ position: [number, number, number] }> = ({ positio
   );
 };
 
-/**
- * Multi-arch stone bridge spanning the Seine with real open semicircular arches.
- */
 const MultiArchBridge: React.FC<{ position: [number, number, number] }> = ({ position }) => {
-  const pierXs = [-16, -9.6, -3.2, 3.2, 9.6, 16];
-  const archCenters = [-12.8, -6.4, 0, 6.4, 12.8];
+  const pierXs = [-18, -12, -6, 0, 6, 12, 18];
+  const archCenters = [-15, -9, -3, 3, 9, 15];
 
   return (
     <group position={position}>
-      {/* Upper road deck & parapet */}
       <mesh castShadow receiveShadow position={[0, 2.15, 0]}>
-        <boxGeometry args={[44, 0.65, 4.4]} />
+        <boxGeometry args={[48, 0.65, 4.4]} />
         <meshStandardMaterial color="#caa6af" roughness={0.85} />
       </mesh>
       <mesh castShadow receiveShadow position={[0, 2.7, 2.02]}>
-        <boxGeometry args={[44, 0.55, 0.36]} />
+        <boxGeometry args={[48, 0.55, 0.36]} />
         <meshStandardMaterial color="#dbc0c7" roughness={0.82} />
       </mesh>
-      {/* Stone piers */}
       {pierXs.map((bx, i) => (
         <mesh key={i} castShadow receiveShadow position={[bx, 0.6, 0]}>
-          <boxGeometry args={[1.4, 2.6, 4.2]} />
+          <boxGeometry args={[1.3, 2.6, 4.2]} />
           <meshStandardMaterial color="#b9939e" roughness={0.88} />
         </mesh>
       ))}
-      {/* Semicircular arch rings */}
       {archCenters.map((ax, i) => (
-        <mesh key={i} position={[ax, 0.75, 0]} castShadow>
-          <torusGeometry args={[2.5, 0.52, 8, 20, Math.PI]} />
+        <mesh key={i} position={[ax, 0.78, 0]} castShadow>
+          <torusGeometry args={[2.35, 0.48, 8, 20, Math.PI]} />
           <meshStandardMaterial color="#c49fa9" roughness={0.85} />
         </mesh>
       ))}
@@ -458,13 +450,12 @@ export const ParisZone: React.FC = () => {
   const waterMatRef = useRef<THREE.ShaderMaterial>(null);
   const waterUniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
 
-  // Curved foreground embankment parapet blocks matching step_6_media_0.png
   const quaySegments = useMemo(() => {
     const items: { x: number; z: number; rotY: number }[] = [];
-    for (let i = -8; i <= 8; i++) {
-      const ang = i * 0.11;
-      const x = Math.sin(ang) * 18;
-      const z = -10.5 + Math.cos(ang) * 8.2;
+    for (let i = -9; i <= 9; i++) {
+      const ang = i * 0.1;
+      const x = Math.sin(ang) * 18.5;
+      const z = -10.5 + Math.cos(ang) * 8.4;
       items.push({ x, z, rotY: ang });
     }
     return items;
@@ -480,7 +471,7 @@ export const ParisZone: React.FC = () => {
     <group>
       {/* Seine River */}
       <mesh position={[0, -0.35, -13]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[76, 36]} />
+        <planeGeometry args={[86, 36]} />
         <shaderMaterial
           ref={waterMatRef}
           vertexShader={WATER_VERT}
@@ -490,17 +481,30 @@ export const ParisZone: React.FC = () => {
         />
       </mesh>
 
-      {/* Foreground Stone Embankment Promenade */}
-      <mesh receiveShadow position={[0, -0.15, 2.4]}>
-        <boxGeometry args={[46, 0.5, 13.5]} />
+      {/* Foreground Stone Embankment Promenade + subtle flagstone seam grooves */}
+      <mesh receiveShadow position={[0, -0.15, 2.5]}>
+        <boxGeometry args={[52, 0.5, 14]} />
         <meshStandardMaterial color="#c9a5ad" roughness={0.88} />
       </mesh>
+      <mesh position={[1.4, 0.11, 1.2]} rotation={[0, 0.35, 0]}>
+        <boxGeometry args={[4.2, 0.02, 0.08]} />
+        <meshStandardMaterial color="#9e7f89" />
+      </mesh>
+      <mesh position={[-2.2, 0.11, 0.4]} rotation={[0, -0.25, 0]}>
+        <boxGeometry args={[3.6, 0.02, 0.08]} />
+        <meshStandardMaterial color="#9e7f89" />
+      </mesh>
+
       {/* Curved Embankment Parapet Wall */}
       {quaySegments.map((seg, i) => (
         <group key={i} position={[seg.x, 0.52, seg.z]} rotation={[0, seg.rotY, 0]}>
           <mesh castShadow receiveShadow>
-            <boxGeometry args={[2.4, 1.05, 0.65]} />
+            <boxGeometry args={[2.3, 1.05, 0.65]} />
             <meshStandardMaterial color="#d2b4be" roughness={0.84} />
+          </mesh>
+          <mesh position={[0, 0.56, 0]}>
+            <boxGeometry args={[2.36, 0.12, 0.78]} />
+            <meshStandardMaterial color="#dec4cd" roughness={0.8} />
           </mesh>
           {i % 2 === 0 && (
             <mesh position={[0, -0.18, 0.36]}>
@@ -514,49 +518,56 @@ export const ParisZone: React.FC = () => {
       <StreetLamp position={[-5.2, 0.05, -2.8]} />
       <StreetLamp position={[-10.8, 0.05, -1.3]} />
 
-      {/* Multi-Arch Stone Bridge */}
       <MultiArchBridge position={[0, 0, -24]} />
 
-      {/* Paris Avenue Ground Platform (z = -28 to -102) */}
+      {/* Paris Avenue Ground Platform */}
       <mesh receiveShadow position={[0, -0.05, -65]}>
-        <boxGeometry args={[84, 0.1, 76]} />
+        <boxGeometry args={[92, 0.1, 76]} />
         <meshStandardMaterial color="#c98e92" roughness={0.92} />
       </mesh>
 
-      {/* Open-Lattice Eiffel Tower & Rotating Ferris Wheel */}
       <EiffelTower position={[-4.5, 0, -54]} />
       <FerrisWheel position={[6.6, 0, -64]} />
 
-      {/* Trees flanking Eiffel Square & Riverbank */}
       <LowPolyTree position={[-8.8, 0, -45]} scale={1.0} />
       <LowPolyTree position={[8.6, 0, -46]} scale={0.95} />
       <LowPolyTree position={[-2.2, 0, -29.5]} scale={0.75} />
       <LowPolyTree position={[4.8, 0, -29.5]} scale={0.75} />
 
-      {/* Haussmann Buildings framing Riverbank & Eiffel Square */}
-      <HaussmannBuilding position={[-16.5, 0, -35]} width={7} height={9.2} color="#cf9190" />
-      <HaussmannBuilding position={[-16.5, 0, -45]} width={7} height={8.5} color="#d99f98" />
-      <HaussmannBuilding position={[-16.5, 0, -55]} width={7} height={9.6} color="#c7898b" />
-      <HaussmannBuilding position={[16.0, 0, -34]} width={7} height={8.8} color="#d69c96" />
-      <HaussmannBuilding position={[16.0, 0, -44]} width={7} height={9.4} color="#c68a8e" />
-      <HaussmannBuilding position={[16.0, 0, -54]} width={7} height={8.4} color="#dc9f97" />
+      {/* Continuous Parisian Skyline wrapping left, horizon & right (no gaps!) */}
+      <HaussmannBuilding position={[-22, 0, -30]} rotation={[0, 0.35, 0]} width={7.2} height={9.4} color="#cb8e90" />
+      <HaussmannBuilding position={[-17, 0, -37]} rotation={[0, 0.25, 0]} width={7.2} height={9.2} color="#cf9190" />
+      <HaussmannBuilding position={[-16, 0, -45]} width={7.4} height={8.6} color="#d99f98" />
+      <HaussmannBuilding position={[-16, 0, -54]} width={7.4} height={9.8} color="#c7898b" />
+      <HaussmannBuilding position={[-16, 0, -63]} width={7.4} height={9.0} color="#d69894" />
 
-      {/* Cafe Square & Street Corridor (z = -70 to -98) */}
-      <HaussmannBuilding position={[-10.5, 0, -76]} rotation={[0, Math.PI / 2, 0]} width={7.2} height={9.2} color="#de9487" />
-      <HaussmannBuilding position={[-10.5, 0, -86]} rotation={[0, Math.PI / 2, 0]} width={7.2} height={10.2} color="#e59d8d" />
-      <HaussmannBuilding position={[10.5, 0, -76]} rotation={[0, -Math.PI / 2, 0]} width={7.2} height={9.4} color="#df9689" />
-      <HaussmannBuilding position={[10.5, 0, -86]} rotation={[0, -Math.PI / 2, 0]} width={7.2} height={9.8} color="#d78c82" />
+      {/* Distant horizon row behind bridge & Eiffel */}
+      <HaussmannBuilding position={[-22, 0, -42]} width={8} height={10.2} color="#c2878c" />
+      <HaussmannBuilding position={[15, 0, -58]} width={7.5} height={9.6} color="#d39693" />
+      <HaussmannBuilding position={[22, 0, -48]} rotation={[0, -0.2, 0]} width={8} height={10.0} color="#c68a8e" />
 
-      {/* Arched Skyway Bridge with Black Silhouette Cat perched on top (z = -95) */}
+      <HaussmannBuilding position={[21, 0, -28]} rotation={[0, -0.4, 0]} width={7.4} height={9.2} color="#d29795" />
+      <HaussmannBuilding position={[16, 0, -35]} rotation={[0, -0.2, 0]} width={7.2} height={8.8} color="#d69c96" />
+      <HaussmannBuilding position={[16, 0, -44]} width={7.4} height={9.4} color="#c68a8e" />
+      <HaussmannBuilding position={[16, 0, -53]} width={7.4} height={8.5} color="#dc9f97" />
+
+      {/* Cafe Square & Street Corridor */}
+      <HaussmannBuilding position={[-10.5, 0, -73]} rotation={[0, Math.PI / 2, 0]} width={7.4} height={9.2} color="#de9487" />
+      <HaussmannBuilding position={[-10.5, 0, -81]} rotation={[0, Math.PI / 2, 0]} width={7.4} height={10.0} color="#e59d8d" />
+      <HaussmannBuilding position={[-10.5, 0, -89]} rotation={[0, Math.PI / 2, 0]} width={7.4} height={9.5} color="#da9085" />
+      <HaussmannBuilding position={[10.5, 0, -73]} rotation={[0, -Math.PI / 2, 0]} width={7.4} height={9.4} color="#df9689" />
+      <HaussmannBuilding position={[10.5, 0, -81]} rotation={[0, -Math.PI / 2, 0]} width={7.4} height={9.8} color="#d78c82" />
+      <HaussmannBuilding position={[10.5, 0, -89]} rotation={[0, -Math.PI / 2, 0]} width={7.4} height={9.2} color="#e19789" />
+
+      {/* Arched Skyway Bridge with Black Silhouette Cat */}
       <group position={[0, 0, -95]}>
         <HaussmannBuilding position={[-6.8, 0, 0]} width={6.8} height={10.4} color="#e49b8c" />
         <HaussmannBuilding position={[7.6, 0, 0]} width={6.8} height={9.8} color="#de9488" />
         <mesh position={[0.4, 5.2, 0]} castShadow>
-          <torusGeometry args={[3.4, 0.7, 8, 20, Math.PI]} />
+          <torusGeometry args={[3.4, 0.72, 8, 22, Math.PI]} />
           <meshStandardMaterial color="#dc9387" roughness={0.85} />
         </mesh>
-        {/* Perched black cat silhouette */}
-        <group position={[0.5, 8.72, 0.15]} rotation={[0, 0.45, 0]}>
+        <group position={[0.5, 8.75, 0.15]} rotation={[0, 0.45, 0]}>
           <mesh>
             <capsuleGeometry args={[0.13, 0.22, 6, 8]} />
             <meshStandardMaterial color="#2a2429" />
@@ -572,7 +583,6 @@ export const ParisZone: React.FC = () => {
         </group>
       </group>
 
-      {/* Parisian Trees & Striped Cafe Umbrellas */}
       <LowPolyTree position={[-4.8, 0, -78]} />
       <LowPolyTree position={[4.8, 0, -78]} />
       <LowPolyTree position={[-5.2, 0, -88]} scale={1.1} />

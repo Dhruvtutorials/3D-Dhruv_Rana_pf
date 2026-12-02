@@ -36,6 +36,177 @@ function createSoftCloudTexture(tint = '#ffffff', shadow = '#ebb9bb') {
   return tex;
 }
 
+const PORTAL_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const PORTAL_FRAG = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 centered = vUv - vec2(0.5, 0.35);
+    float dist = length(centered);
+    float ripple = sin(dist * 24.0 - uTime * 3.6) * 0.5 + 0.5;
+    float shimmer = sin(vUv.x * 16.0 + uTime * 2.2) * cos(vUv.y * 14.0 - uTime * 1.9);
+
+    vec3 goldCol = vec3(1.0, 0.86, 0.55);
+    vec3 roseCol = vec3(0.96, 0.62, 0.72);
+    vec3 col = mix(roseCol, goldCol, clamp(ripple * 0.7 + shimmer * 0.3, 0.0, 1.0));
+
+    float edgeFade = smoothstep(0.62, 0.12, dist);
+    float alpha = edgeFade * (0.28 + ripple * 0.25);
+
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+/**
+ * 3D Floating & Rotating Golden 5-Pointed Stars around the Paris-Luxembourg Portal ("star vala").
+ */
+const FloatingGoldenStars: React.FC = () => {
+  const groupRef = useRef<THREE.Group>(null);
+
+  const starGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    const outerR = 0.38;
+    const innerR = 0.17;
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * Math.PI) / 5 - Math.PI / 2;
+      const r = i % 2 === 0 ? outerR : innerR;
+      const x = Math.cos(ang) * r;
+      const y = Math.sin(ang) * r;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.1,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.03,
+      bevelThickness: 0.03
+    });
+    geo.center();
+    return geo;
+  }, []);
+
+  const stars = useMemo(
+    () =>
+      Array.from({ length: 34 }, (_, i) => {
+        const angle = (i / 34) * Math.PI * 2;
+        const radius = 2.0 + (i % 5) * 0.95;
+        return {
+          x: Math.cos(angle) * radius * 1.15 - 0.5,
+          y: 1.5 + (i % 6) * 0.85,
+          z: -99.5 - (i % 9) * 1.9,
+          scale: 0.48 + (i % 4) * 0.26,
+          speed: 0.8 + (i % 5) * 0.28,
+          phase: i * 0.75
+        };
+      }),
+    []
+  );
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (!groupRef.current) return;
+    groupRef.current.children.forEach((child, idx) => {
+      const st = stars[idx];
+      if (!st) return;
+      child.rotation.y = t * st.speed + st.phase;
+      child.rotation.z = Math.sin(t * 1.4 + st.phase) * 0.25;
+      child.position.y = st.y + Math.sin(t * 2.1 + st.phase) * 0.35;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {stars.map((s, i) => (
+        <mesh
+          key={i}
+          geometry={starGeo}
+          position={[s.x, s.y, s.z]}
+          scale={s.scale}
+        >
+          <meshStandardMaterial
+            color="#ffe06b"
+            emissive="#ffba42"
+            emissiveIntensity={0.85}
+            metalness={0.85}
+            roughness={0.18}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
+/**
+ * Giant Stone Adolphe Bridge & Shimmering Portal marking entry into Luxembourg.
+ */
+const AdolphePortalBridge: React.FC<{ position: [number, number, number] }> = ({ position }) => {
+  const portalMatRef = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+
+  useFrame(({ clock }) => {
+    if (portalMatRef.current) {
+      portalMatRef.current.uniforms.uTime.value = clock.getElapsedTime();
+    }
+  });
+
+  return (
+    <group position={position}>
+      {/* Upper road deck & parapet */}
+      <mesh castShadow receiveShadow position={[0, 8.8, 0]}>
+        <boxGeometry args={[34, 1.3, 4.6]} />
+        <meshStandardMaterial color="#d9a18e" roughness={0.85} />
+      </mesh>
+      <mesh castShadow position={[0, 9.7, 2.05]}>
+        <boxGeometry args={[34, 0.7, 0.4]} />
+        <meshStandardMaterial color="#e5b39f" roughness={0.82} />
+      </mesh>
+      {/* Massive Left & Right Stone Abutments */}
+      {[-11.5, 11.5].map((ax, i) => (
+        <mesh key={i} castShadow receiveShadow position={[ax, 4.3, 0]}>
+          <boxGeometry args={[6.4, 8.6, 4.8]} />
+          <meshStandardMaterial color="#cf9584" roughness={0.86} />
+        </mesh>
+      ))}
+      {/* Sweeping Twin Center Arch */}
+      <mesh position={[0, 1.4, 0]} castShadow>
+        <torusGeometry args={[7.4, 1.05, 8, 28, Math.PI]} />
+        <meshStandardMaterial color="#d89d8a" roughness={0.84} />
+      </mesh>
+      <mesh position={[0, 1.4, 1.35]} castShadow>
+        <torusGeometry args={[7.1, 0.55, 8, 28, Math.PI]} />
+        <meshStandardMaterial color="#e3aa96" roughness={0.82} />
+      </mesh>
+
+      {/* Shimmering Portal Curtain inside the arch */}
+      <mesh position={[0, 4.1, 0]}>
+        <circleGeometry args={[6.6, 36]} />
+        <shaderMaterial
+          ref={portalMatRef}
+          vertexShader={PORTAL_VERT}
+          fragmentShader={PORTAL_FRAG}
+          uniforms={uniforms}
+          transparent
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+    </group>
+  );
+};
+
 const PineTree: React.FC<{ position: [number, number, number]; scale?: number }> = ({
   position,
   scale = 1
@@ -45,11 +216,11 @@ const PineTree: React.FC<{ position: [number, number, number]; scale?: number }>
       <cylinderGeometry args={[0.14, 0.2, 1.8, 7]} />
       <meshStandardMaterial color="#7d5c50" roughness={0.9} />
     </mesh>
-    {[1.8, 2.7, 3.5].map((cy, idx) => (
+    {[1.8, 2.7, 3.6, 4.35].map((cy, idx) => (
       <mesh key={idx} castShadow position={[0, cy, 0]}>
-        <coneGeometry args={[1.25 - idx * 0.26, 1.45, 7]} />
+        <coneGeometry args={[1.3 - idx * 0.24, 1.4, 7]} />
         <meshStandardMaterial
-          color={idx % 2 === 0 ? '#8fa169' : '#9eb076'}
+          color={idx % 2 === 0 ? '#8da167' : '#9eb375'}
           roughness={0.88}
           flatShading
         />
@@ -85,10 +256,6 @@ const WindTurbine: React.FC<{ position: [number, number, number] }> = ({ positio
   );
 };
 
-/**
- * Luxembourg Golden Victory Monument (Gëlle Fra inspired) with draped robe,
- * outstretched raised arms, and gleaming golden laurel wreath against sunset clouds.
- */
 const GoldenVictoryMonument: React.FC<{ position: [number, number, number] }> = ({ position }) => (
   <group position={position}>
     <mesh castShadow receiveShadow position={[0, 0.7, 0]}>
@@ -100,7 +267,6 @@ const GoldenVictoryMonument: React.FC<{ position: [number, number, number] }> = 
       <meshStandardMaterial color="#d9a690" roughness={0.8} />
     </mesh>
     <group position={[0, 15.2, 0]}>
-      {/* Draped gown & torso */}
       <mesh castShadow position={[0, 1.15, 0]}>
         <cylinderGeometry args={[0.32, 0.68, 2.3, 12]} />
         <meshStandardMaterial color="#e7bc52" metalness={0.82} roughness={0.22} />
@@ -113,7 +279,6 @@ const GoldenVictoryMonument: React.FC<{ position: [number, number, number] }> = 
         <sphereGeometry args={[0.3, 14, 14]} />
         <meshStandardMaterial color="#efc65b" metalness={0.84} roughness={0.22} />
       </mesh>
-      {/* Outstretched arms holding laurel wreath */}
       <mesh position={[-0.48, 3.85, 0]} rotation={[0, 0, -0.34]}>
         <capsuleGeometry args={[0.085, 1.18, 6, 10]} />
         <meshStandardMaterial color="#ecc055" metalness={0.84} roughness={0.22} />
@@ -126,8 +291,8 @@ const GoldenVictoryMonument: React.FC<{ position: [number, number, number] }> = 
         <torusGeometry args={[0.6, 0.13, 8, 24]} />
         <meshStandardMaterial
           color="#ffe073"
-          emissive="#8a5e10"
-          emissiveIntensity={0.28}
+          emissive="#ffc446"
+          emissiveIntensity={0.65}
           metalness={0.9}
           roughness={0.16}
         />
@@ -145,7 +310,6 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
   const peachCloudTex = useMemo(() => createSoftCloudTexture('#fff0eb', '#ebb4b2'), []);
   const whiteCloudTex = useMemo(() => createSoftCloudTexture('#ffffff', '#d8dbe2'), []);
 
-  // Winding pink road + white edge rails
   const { roadGeo, leftEdgeGeo, rightEdgeGeo } = useMemo(() => {
     const samples = 88;
     const roadHalfWidth = 2.85;
@@ -201,7 +365,6 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
     return { roadGeo: rGeo, leftEdgeGeo: lGeo, rightEdgeGeo: rtGeo };
   }, []);
 
-  // Lush billowing pink/peach cloud bank sprites matching step_19_media_0.png
   const peachClouds = useMemo<[number, number, number, number][]>(
     () => [
       [-16, 25.5, -172, 16],
@@ -214,7 +377,6 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
       [-18, 28.0, -193, 22],
       [0, 27.6, -195, 23],
       [17, 28.0, -194, 21],
-      // Foreground mist tufts right under the project cards
       [-8, 27.2, -169, 11],
       [1, 27.0, -170, 12],
       [9, 27.3, -169, 11]
@@ -222,7 +384,6 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
     []
   );
 
-  // Dense billowing skydive clouds matching step_23_shot_2.png
   const skydiveClouds = useMemo<[number, number, number, number][]>(
     () => [
       [-9, 24, -204, 17],
@@ -286,26 +447,33 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
         </group>
       )}
 
-      {/* Luxembourg Golden Avenue Ground (z = -102 to -165) */}
+      {/* Adolphe Bridge + Shimmering Portal + Floating 3D Golden Stars */}
+      <AdolphePortalBridge position={[0, 0, -103]} />
+      <FloatingGoldenStars />
+
+      {/* Luxembourg Golden Avenue Ground */}
       <mesh receiveShadow position={[0, -0.05, -133]}>
-        <boxGeometry args={[84, 0.1, 64]} />
+        <boxGeometry args={[92, 0.1, 66]} />
         <meshStandardMaterial color="#cf8a74" roughness={0.92} />
       </mesh>
 
-      {/* Avenue Buildings */}
-      <HaussmannBuilding position={[-11, 0, -110]} rotation={[0, Math.PI / 2, 0]} width={7} height={9.0} color="#df937b" />
-      <HaussmannBuilding position={[-11, 0, -122]} rotation={[0, Math.PI / 2, 0]} width={7} height={9.6} color="#d68974" />
-      <HaussmannBuilding position={[-11, 0, -134]} rotation={[0, Math.PI / 2, 0]} width={7} height={8.8} color="#e29880" />
-      <HaussmannBuilding position={[11, 0, -110]} rotation={[0, -Math.PI / 2, 0]} width={7} height={9.4} color="#dc8d76" />
-      <HaussmannBuilding position={[11, 0, -122]} rotation={[0, -Math.PI / 2, 0]} width={7} height={9.0} color="#e49b81" />
-      <HaussmannBuilding position={[11, 0, -134]} rotation={[0, -Math.PI / 2, 0]} width={7} height={9.8} color="#d98973" />
+      {/* Dense Luxembourg Avenue Buildings */}
+      <HaussmannBuilding position={[-11, 0, -112]} rotation={[0, Math.PI / 2, 0]} width={7.4} height={9.0} color="#df937b" />
+      <HaussmannBuilding position={[-11, 0, -120]} rotation={[0, Math.PI / 2, 0]} width={7.4} height={9.6} color="#d68974" />
+      <HaussmannBuilding position={[-11, 0, -128]} rotation={[0, Math.PI / 2, 0]} width={7.4} height={8.8} color="#e29880" />
+      <HaussmannBuilding position={[-11, 0, -136]} rotation={[0, Math.PI / 2, 0]} width={7.4} height={9.2} color="#db9179" />
+      <HaussmannBuilding position={[11, 0, -112]} rotation={[0, -Math.PI / 2, 0]} width={7.4} height={9.4} color="#dc8d76" />
+      <HaussmannBuilding position={[11, 0, -120]} rotation={[0, -Math.PI / 2, 0]} width={7.4} height={9.0} color="#e49b81" />
+      <HaussmannBuilding position={[11, 0, -128]} rotation={[0, -Math.PI / 2, 0]} width={7.4} height={9.8} color="#d98973" />
+      <HaussmannBuilding position={[11, 0, -136]} rotation={[0, -Math.PI / 2, 0]} width={7.4} height={8.9} color="#df937a" />
 
       <PineTree position={[-5.2, 0, -124]} scale={1.15} />
       <PineTree position={[-4.5, 0, -138]} scale={1.25} />
       <PineTree position={[5.6, 0, -142]} scale={1.1} />
       <WindTurbine position={[-17, 0, -146]} />
+      <WindTurbine position={[-25, 0, -158]} />
 
-      {/* Distant Twin Spires */}
+      {/* Notre-Dame Twin Spires */}
       <group position={[18, 0, -145]}>
         <mesh position={[-1.4, 12, 0]}>
           <coneGeometry args={[0.85, 11, 4]} />
@@ -323,24 +491,14 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
       {/* Billowing Painterly Pink & Peach Clouds */}
       {peachClouds.map(([x, y, z, s], i) => (
         <sprite key={i} position={[x, y, z]} scale={[s * 1.45, s, 1]}>
-          <spriteMaterial
-            map={peachCloudTex}
-            transparent
-            opacity={0.9}
-            depthWrite={false}
-          />
+          <spriteMaterial map={peachCloudTex} transparent opacity={0.92} depthWrite={false} />
         </sprite>
       ))}
 
       {/* Skydive White/Gray Clouds */}
       {skydiveClouds.map(([x, y, z, s], i) => (
         <sprite key={i} position={[x, y, z]} scale={[s * 1.35, s, 1]}>
-          <spriteMaterial
-            map={whiteCloudTex}
-            transparent
-            opacity={0.9}
-            depthWrite={false}
-          />
+          <spriteMaterial map={whiteCloudTex} transparent opacity={0.92} depthWrite={false} />
         </sprite>
       ))}
 
@@ -359,7 +517,7 @@ export const LuxembourgAndClouds: React.FC<{ smoothProgress: number }> = ({
           ].map(([sx, sy, sz], i) => (
             <mesh key={i} position={[sx, sy, sz]}>
               <cylinderGeometry args={[0.024, 0.024, 5.2, 6]} />
-              <meshBasicMaterial color="#ffffff" transparent opacity={0.6} />
+              <meshBasicMaterial color="#ffffff" transparent opacity={0.62} />
             </mesh>
           ))}
         </group>
